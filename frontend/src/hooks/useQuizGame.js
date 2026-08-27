@@ -1,33 +1,28 @@
-// Estado del juego de quiz: prepara N preguntas sin repetir animal
+// Estado del juego de quiz: el servidor arma la ronda y valida las respuestas
 
 import { useCallback, useEffect, useState } from "react"
 import { useSpeech } from "./useSpeech.js"
-import { getQuiz, checkQuiz, SPECIES } from "../api/client.js"
-import { QUIZ_ROUNDS } from "../config.js"
-
-// Buscar los datos de una especie por su id
-function speciesById(id) {
-  return SPECIES.find((s) => s.id === id)
-}
+import { getQuizRound, checkQuiz } from "../api/client.js"
 
 export function useQuizGame() {
+  const [roundId, setRoundId] = useState(null)
   const [questions, setQuestions] = useState([]) // pregunta por ronda
-  const [answers, setAnswers] = useState({}) // { round: { chosen, correct } }
+  const [answers, setAnswers] = useState({}) // { round: { chosen, correct, answerId, answerName } }
+  const [error, setError] = useState(null)
   const { speak } = useSpeech()
 
-  // Cargar preguntas evitando repetir el animal a adivinar
+  // Pedir una ronda nueva; el backend garantiza que no se repita especie
   const load = useCallback(async () => {
     setAnswers({})
-    const picked = []
-    const usados = new Set()
-    while (picked.length < QUIZ_ROUNDS) {
-      const q = await getQuiz()
-      if (!usados.has(q.imageId)) {
-        usados.add(q.imageId)
-        picked.push(q)
-      }
+    setQuestions([])
+    setError(null)
+    try {
+      const round = await getQuizRound()
+      setRoundId(round.roundId)
+      setQuestions(round.questions)
+    } catch {
+      setError("No pude preparar el juego. Revisa que el servidor este encendido")
     }
-    setQuestions(picked)
   }, [])
 
   useEffect(() => {
@@ -42,13 +37,27 @@ export function useQuizGame() {
   const choose = useCallback(
     async (round, option) => {
       if (answers[round]) return
-      const q = questions[round - 1]
-      const res = await checkQuiz(q.imageId, option.id)
-      setAnswers((prev) => ({ ...prev, [round]: { chosen: option.id, correct: res.correct } }))
-      speak(speciesById(res.answerId).name)
+      const question = questions[round - 1]
+      if (!question) return
+      try {
+        const res = await checkQuiz(roundId, question.questionId, option.id)
+        setAnswers((prev) => ({
+          ...prev,
+          [round]: {
+            chosen: option.id,
+            correct: res.correct,
+            answerId: res.answerId,
+            answerName: res.answer.name,
+            answerArticle: res.answer.article,
+          },
+        }))
+        speak(res.answer.name)
+      } catch {
+        setError("No pude revisar tu respuesta. Intenta de nuevo")
+      }
     },
-    [answers, questions, speak]
+    [answers, questions, roundId, speak]
   )
 
-  return { questions, answers, score, played, choose, reset: load }
+  return { questions, answers, score, played, error, choose, reset: load }
 }

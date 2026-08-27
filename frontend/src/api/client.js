@@ -49,31 +49,40 @@ export async function predict(file) {
   return res.json()
 }
 
-// Obtener una pregunta de quiz (imagen + opciones)
-export async function getQuiz() {
+// Pedir una ronda completa de quiz (el servidor arma las preguntas)
+export async function getQuizRound() {
   if (USE_MOCK) {
     await delay(400)
-    const answer = pickRandom(SPECIES)
-    // Armar dos distractores distintos a la respuesta
-    const others = SPECIES.filter((s) => s.id !== answer.id)
-    const distractors = [...others].sort(() => Math.random() - 0.5).slice(0, 2)
-    const options = [answer, ...distractors].sort(() => Math.random() - 0.5)
-    return { imageId: answer.id, answerId: answer.id, options }
+    // Muestreo sin reemplazo para no repetir especie en la ronda
+    const objetivos = [...SPECIES].sort(() => Math.random() - 0.5).slice(0, 6)
+    return {
+      roundId: "mock",
+      questions: objetivos.map((answer, i) => {
+        const others = SPECIES.filter((s) => s.id !== answer.id)
+        const distractors = [...others].sort(() => Math.random() - 0.5).slice(0, 2)
+        const options = [answer, ...distractors].sort(() => Math.random() - 0.5)
+        return { questionId: `mock-${i}-${answer.id}`, imageUrl: answer.icon, options }
+      }),
+    }
   }
-  const res = await fetch(`${BASE_URL}/quiz`)
+  const res = await fetch(`${BASE_URL}/quiz/round`)
+  if (!res.ok) throw new Error("No se pudo cargar el quiz")
   return res.json()
 }
 
-// Validar la respuesta elegida en el quiz
-export async function checkQuiz(imageId, choiceId) {
+// Validar la respuesta elegida; el servidor guarda cual era la correcta
+export async function checkQuiz(roundId, questionId, choiceId) {
   if (USE_MOCK) {
     await delay(150)
-    return { correct: imageId === choiceId, answerId: imageId }
+    const answerId = questionId.split("-").slice(2).join("-")
+    const answer = SPECIES.find((s) => s.id === answerId)
+    return { correct: choiceId === answerId, answerId, answer }
   }
   const res = await fetch(`${BASE_URL}/quiz/check`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ imageId, choiceId }),
+    body: JSON.stringify({ roundId, questionId, choiceId }),
   })
+  if (!res.ok) throw new Error("No se pudo validar la respuesta")
   return res.json()
 }

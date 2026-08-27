@@ -40,7 +40,8 @@ app.add_middleware(
 
 
 class CheckBody(BaseModel):
-    imageId: str = Field(min_length=1)
+    roundId: str = Field(min_length=1)
+    questionId: str = Field(min_length=1)
     choiceId: str = Field(min_length=1)
 
 
@@ -75,26 +76,40 @@ async def predict(file: UploadFile = File(...)):
     return model.predict(data)
 
 
-@app.get("/quiz")
-def get_quiz():
-    """Entregar una pregunta aleatoria del quiz."""
-    return quiz.make_question()
+@app.get("/quiz/round")
+def new_round():
+    """Entregar una ronda completa de preguntas, sin repetir especie (RN-04)."""
+    if not quiz.has_images():
+        raise HTTPException(503, "El banco de imagenes del quiz no esta disponible")
+    return quiz.make_round()
 
 
 @app.post("/quiz/check")
 def check_quiz(body: CheckBody):
-    """Validar la respuesta elegida en el quiz."""
-    # Validar que los ids correspondan a especies conocidas
-    if body.imageId not in BY_ID or body.choiceId not in BY_ID:
+    """Validar la respuesta elegida contra la ronda guardada en el servidor."""
+    # Validar que la opcion elegida corresponda a una especie conocida
+    if body.choiceId not in BY_ID:
         raise HTTPException(400, "Especie desconocida")
-    return quiz.check_answer(body.imageId, body.choiceId)
+
+    resultado = quiz.check_answer(body.roundId, body.questionId, body.choiceId)
+    if resultado is None:
+        raise HTTPException(404, "La pregunta no existe o la ronda expiro")
+    return resultado
 
 
 @app.get("/health")
 def health():
-    """Estado del servicio y si el modelo esta listo."""
-    return {"ok": True, "model_ready": model.is_ready()}
+    """Estado del servicio, del modelo y del banco de imagenes."""
+    return {
+        "ok": True,
+        "model_ready": model.is_ready(),
+        "quiz_ready": quiz.has_images(),
+    }
 
+
+# Servir las imagenes reales del quiz
+if quiz.IMAGES_DIR.exists():
+    app.mount("/quiz-images", StaticFiles(directory=quiz.IMAGES_DIR), name="quiz-images")
 
 # Servir el build del frontend si esta presente (montar al final)
 if FRONTEND_DIST.exists():

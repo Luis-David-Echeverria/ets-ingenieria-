@@ -47,30 +47,34 @@ export function IdentifyRight() {
       {/* Click en la foto permite cargar otra */}
       <ImageDropzone onSelect={handleSelect} preview={preview} />
 
-      {loading && <p className="face-lead">Pensando...</p>}
+      {/* Region viva: el resultado se anuncia a lectores de pantalla (WCAG 4.1.3) */}
+      <div role="status" aria-live="polite" className="identify-status">
+        {loading && <p className="face-lead">Pensando...</p>}
 
-      {error && !loading && <p className="identify-unknown">{error}</p>}
+        {error && !loading && <p className="identify-unknown">{error}</p>}
 
-      {result && !loading && recognized && (
-        <button
-          type="button"
-          className="identify-answer"
-          onClick={() => speak(result.species.name)}
-        >
-          <AnimalIcon src={result.species.icon} name={result.species.name} size={64} />
-          <span className="identify-answer__text">
-            <span className="identify-answer__name">{result.species.name}</span>
-            <span className="identify-answer__pct">{percent}% de seguridad</span>
-          </span>
-        </button>
-      )}
+        {result && !loading && recognized && (
+          <button
+            type="button"
+            className="identify-answer"
+            aria-label={`Es ${result.species.name}, ${percent} por ciento de seguridad. Activa para escucharlo otra vez`}
+            onClick={() => speak(result.species.name)}
+          >
+            <AnimalIcon src={result.species.icon} name="" size={64} />
+            <span className="identify-answer__text">
+              <span className="identify-answer__name">{result.species.name}</span>
+              <span className="identify-answer__pct">{percent}% de seguridad</span>
+            </span>
+          </button>
+        )}
 
-      {result && !loading && !recognized && (
-        <p className="identify-unknown">
-          No pude reconocer al animal<br />
-          Prueba con otra foto más clara
-        </p>
-      )}
+        {result && !loading && !recognized && (
+          <p className="identify-unknown">
+            No pude reconocer al animal<br />
+            Prueba con otra foto más clara
+          </p>
+        )}
+      </div>
     </div>
   )
 }

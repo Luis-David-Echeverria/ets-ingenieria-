@@ -1,21 +1,13 @@
-// Quiz: cada pregunta en UNA sola pagina (icono + opciones de nombre)
+// Quiz: cada pregunta en UNA sola pagina (foto real del animal + opciones)
 
 import { forwardRef } from "react"
 import Page from "../components/Page.jsx"
-import AnimalIcon from "../components/AnimalIcon.jsx"
-import { SPECIES } from "../api/client.js"
-
-// Buscar los datos de una especie por su id
-function speciesById(id) {
-  return SPECIES.find((s) => s.id === id)
-}
 
 // Una pregunta completa en una sola pagina
 const QuizPage = forwardRef(function QuizPage(
   { round, question, answer, onChoose, pageNumber },
   ref
 ) {
-  const animal = question ? speciesById(question.imageId) : null
   const answered = Boolean(answer)
 
   return (
@@ -24,13 +16,21 @@ const QuizPage = forwardRef(function QuizPage(
         <p className="face-lead">Preparando...</p>
       ) : (
         <div className="quiz">
-          {/* Animal a adivinar */}
-          <AnimalIcon src={animal.icon} name={animal.name} size={130} />
-          <p className="quiz__hint">
+          {/* Foto real del animal a adivinar */}
+          <img
+            className="quiz-photo"
+            src={question.imageUrl}
+            alt="Animal por adivinar"
+            width={200}
+            height={200}
+            draggable="false"
+          />
+
+          <p className="quiz__hint" role="status" aria-live="polite">
             {answered
               ? answer.correct
                 ? "¡Correcto!"
-                : `Es ${animal.article} ${animal.name}`
+                : `Es ${answer.answerArticle} ${answer.answerName}`
               : "¿Cómo se llama este animal?"}
           </p>
 
@@ -39,9 +39,12 @@ const QuizPage = forwardRef(function QuizPage(
             {question.options.map((option) => {
               let state = "idle"
               if (answered) {
-                if (option.id === question.answerId) state = "correct"
+                if (option.id === answer.answerId) state = "correct"
                 else if (option.id === answer.chosen) state = "wrong"
               }
+              // El color nunca va solo: se etiqueta el resultado con texto
+              const marca =
+                state === "correct" ? "Correcta" : state === "wrong" ? "Tu respuesta" : null
               return (
                 <button
                   key={option.id}
@@ -51,6 +54,7 @@ const QuizPage = forwardRef(function QuizPage(
                   onClick={() => onChoose(round, option)}
                 >
                   {option.name}
+                  {marca && <span className="name-btn__mark">{marca}</span>}
                 </button>
               )
             })}

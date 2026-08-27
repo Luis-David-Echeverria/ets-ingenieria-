@@ -1,31 +1,70 @@
-// Libro lineal fijo: portada, identificar+invitacion, 5 preguntas de quiz, contraportada
+// Libro lineal fijo: portada, identificar+invitacion, preguntas de quiz, contraportada
 
-import { useCallback, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import HTMLFlipBook from "react-pageflip"
 import { QUIZ_ROUNDS } from "../config.js"
 import Page from "./Page.jsx"
 import BookCover from "./BookCover.jsx"
+import BookNav from "./BookNav.jsx"
 import Decorations from "./Decorations.jsx"
 import { IdentifyRight } from "../sheets/IdentifySheet.jsx"
 import { useQuizGame } from "../hooks/useQuizGame.js"
 import QuizPage from "../sheets/QuizSheet.jsx"
 import CreditsSheet from "../sheets/CreditsSheet.jsx"
 
+// Nombre de cada pagina, para el indicador de posicion
+const PAGE_LABELS = [
+  "Portada",
+  "Identificar un animal",
+  "A jugar",
+  ...Array.from({ length: QUIZ_ROUNDS }, (_, i) => `Pregunta ${i + 1}`),
+  "Fin del cuento",
+]
+
+// Permitir abrir el libro directo en una pagina (?pagina=3)
+function paginaInicial() {
+  const pedida = Number(new URLSearchParams(window.location.search).get("pagina"))
+  if (!Number.isInteger(pedida) || pedida < 0 || pedida >= PAGE_LABELS.length) return 0
+  return pedida
+}
+
 export default function Book() {
   const bookRef = useRef(null)
-  const lastPage = useRef(0)
+  const inicial = useRef(paginaInicial())
+  const lastPage = useRef(inicial.current)
+  const [page, setPage] = useState(inicial.current)
   const game = useQuizGame()
 
   // Al volver a la portada regenerar el quiz con nuevas preguntas
   const handleFlip = useCallback(
     (e) => {
-      const page = e.data
+      const actual = e.data
       const came = lastPage.current
-      lastPage.current = page
-      if (page === 0 && came > 0) game.reset()
+      lastPage.current = actual
+      setPage(actual)
+      if (actual === 0 && came > 0) game.reset()
     },
     [game]
   )
+
+  // Acceso a la API imperativa del flipbook
+  const api = useCallback(() => bookRef.current?.pageFlip?.(), [])
+
+  const irA = useCallback((indice) => api()?.flip(indice), [api])
+  const siguiente = useCallback(() => api()?.flipNext(), [api])
+  const anterior = useCallback(() => api()?.flipPrev(), [api])
+
+  // Flechas del teclado para pasar paginas (WCAG 2.1.1 Nivel A)
+  useEffect(() => {
+    function alPresionar(e) {
+      // No interferir mientras se escribe en un campo
+      if (e.target.matches("input, textarea, select")) return
+      if (e.key === "ArrowRight") siguiente()
+      else if (e.key === "ArrowLeft") anterior()
+    }
+    window.addEventListener("keydown", alPresionar)
+    return () => window.removeEventListener("keydown", alPresionar)
+  }, [siguiente, anterior])
 
   // Construir las paginas de quiz (una por pregunta), como hijos planos.
   // Identificar e invitacion son las paginas 1 y 2; el quiz sigue desde la 3.
@@ -53,6 +92,7 @@ export default function Book() {
         width={460}
         height={630}
         size="fixed"
+        startPage={inicial.current}
         showCover={true}
         drawShadow={true}
         maxShadowOpacity={0.6}
@@ -90,6 +130,14 @@ export default function Book() {
           <CreditsSheet score={game.score} played={game.played} />
         </BookCover>
       </HTMLFlipBook>
+
+      <BookNav
+        page={page}
+        labels={PAGE_LABELS}
+        onPrev={anterior}
+        onNext={siguiente}
+        onGo={irA}
+      />
     </div>
   )
 }

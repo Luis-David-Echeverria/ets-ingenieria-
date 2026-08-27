@@ -1,4 +1,6 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
+
+# Aplicacion
 fastapi
 uvicorn[standard]
 python-multipart
@@ -6,3 +8,12 @@ pillow
 numpy
 torch
 torchvision
+
+# Pruebas automatizadas (pytest)
+pytest
+httpx
+
+# Solo para regenerar metricas y documentacion (opcional)
+scikit-learn
+matplotlib
+python-docx

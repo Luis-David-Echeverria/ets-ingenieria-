@@ -2,9 +2,90 @@
 
 .book-stage {
   min-height: 100vh;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vh, 20px);
   padding: clamp(12px, 3vw, 40px);
+}
+
+/* Barra de navegacion visible: siempre se sabe donde se esta y como avanzar */
+.book-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+  flex-wrap: wrap;
+  justify-content: center;
+  background: rgba(254, 246, 228, 0.94);
+  border: 3px solid var(--ink);
+  border-radius: 44px 48px 44px 50px / 50px 44px 48px 44px;
+  padding: 10px clamp(14px, 2vw, 22px);
+  box-shadow: 0 6px 18px rgba(58, 46, 38, 0.3);
+}
+
+.book-nav__status {
+  text-align: center;
+  min-width: 11ch;
+}
+
+.book-nav__label {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.book-nav__count {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.book-nav__jump {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+
+/* Botones de navegacion: area tactil amplia para manos pequenas (>= 44 px) */
+.nav-btn,
+.jump-btn {
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  min-height: 44px;
+  padding: 8px 20px;
+  color: #fff;
+  background: var(--secondary);
+  border: 3px solid #fff;
+  border-radius: 34px 38px 34px 40px / 40px 34px 38px 34px;
+  box-shadow: 0 0 0 2px rgba(58, 46, 38, 0.14), 3px 4px 7px rgba(58, 46, 38, 0.26);
+  transition: transform 0.15s ease;
+}
+
+.jump-btn {
+  background: var(--primary);
+  font-size: 0.98rem;
+  padding: 8px 16px;
+}
+
+.nav-btn:not(:disabled):hover,
+.jump-btn:hover {
+  transform: scale(1.05) rotate(-1deg);
+}
+
+.nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Seccion actual marcada sin depender del color (WCAG 1.4.1) */
+.jump-btn[aria-current="page"] {
+  background: var(--secondary-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* Sombra general del libro: luz desde arriba-izquierda, doble capa para volumen */
@@ -167,6 +248,14 @@
   height: 100%;
 }
 
+/* Region viva del resultado: conserva el mismo apilado que .identify */
+.identify-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
 /* Resultado inline: icono + nombre, clickeable para escuchar */
 .identify-answer {
   display: inline-flex;
@@ -215,6 +304,19 @@
   height: 100%;
 }
 
+/* Foto real del animal por adivinar, montada como estampa de album */
+.quiz-photo {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  background: #fff;
+  padding: 8px;
+  border: 3px solid #fff;
+  border-radius: 26px 30px 24px 28px / 28px 24px 30px 26px;
+  box-shadow: 0 0 0 2px rgba(58, 46, 38, 0.14), 4px 6px 10px rgba(58, 46, 38, 0.3);
+  transform: rotate(-1.4deg);
+}
+
 .quiz__hint {
   font-family: var(--font-title);
   font-size: 1.15rem;
@@ -257,16 +359,33 @@
   cursor: default;
 }
 
-/* Respuesta correcta: verde saturado */
+/* Respuesta correcta: verde con contraste AA (4.61:1 sobre texto blanco) */
 .name-btn--correct {
-  background: #3fbf3f;
+  background: #2c862c;
   box-shadow: 0 0 0 2px rgba(58, 46, 38, 0.12), 4px 5px 8px rgba(58, 46, 38, 0.28);
 }
 
-/* Respuesta equivocada: rojo saturado */
+/* Respuesta equivocada: rojo con contraste AA (4.53:1 sobre texto blanco) */
 .name-btn--wrong {
-  background: #ef3b52;
+  background: #c2183a;
   box-shadow: 0 0 0 2px rgba(58, 46, 38, 0.12), 4px 5px 8px rgba(58, 46, 38, 0.28);
+}
+
+/* El resultado nunca se comunica solo con color: se acompana de una etiqueta
+   de texto, para ninos con daltonismo (WCAG 1.4.1 Nivel A) */
+.name-btn {
+  position: relative;
+}
+
+.name-btn__mark {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.95;
+  margin-top: 2px;
 }
 
 /* Invitacion al quiz (pagina derecha de identificar) */
