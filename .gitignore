@@ -7,13 +7,10 @@ __pycache__/
 # Dataset (pesado, no versionar)
 archive/
 
-# Documentacion y scripts de generacion (no van en el repo del codigo)
-docs/
-backend/gen_diagramas.py
-backend/gen_documento.py
+# Restos de versiones anteriores del sistema
+docs/Documentacion.backup.docx
+docs/imagenes/pantallas/quiz-respondido.png
 backend/agregar_pantallas.py
-backend/evaluate.py
-INSTRUCCIONES.txt
 
 # Sistema
 .DS_Store
