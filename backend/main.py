@@ -28,7 +28,7 @@ def is_valid_image(data):
         return False
 
 
-app = FastAPI(title="El Gran Libro de los Animales")
+app = FastAPI(title="ETS Especial")
 
 # Permitir llamadas desde el frontend (local en cualquier puerto)
 app.add_middleware(

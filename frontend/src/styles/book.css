@@ -8,6 +8,13 @@
   justify-content: center;
   gap: clamp(10px, 2vh, 20px);
   padding: clamp(12px, 3vw, 40px);
+  /* Al arrastrar una esquina, las capas de sombra del volteo se salen de la
+     caja y agrandarian el area desplazable, haciendo aparecer la barra de
+     scroll a cada tiron y reescalando la pagina. Se recortan aqui: la caja ya
+     ocupa el viewport completo, asi que lo recortado queda fuera de pantalla
+     de todos modos. El contenido real vive dentro y la caja crece con
+     min-height, de modo que el reflujo en pantallas bajas se conserva */
+  overflow: clip;
 }
 
 /* Barra de navegacion visible: siempre se sabe donde se esta y como avanzar */

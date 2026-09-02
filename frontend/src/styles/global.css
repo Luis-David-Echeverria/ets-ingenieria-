@@ -47,16 +47,31 @@ body,
   min-height: 100%;
 }
 
+html {
+  /* Reservar siempre el espacio de la barra de desplazamiento. Sin esto, al
+     arrastrar una pagina la rotacion agranda un instante el area desplazable,
+     aparece la barra, cambia el ancho del viewport y todo se reescala */
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: var(--font-body);
   color: var(--ink);
-  /* Fondo de escritorio escolar, fijo para no descuadrar al voltear */
-  background: url("/flat-lay-back-school-still-life-assortment.jpg") center / cover no-repeat fixed,
-    #d9b98c;
+  background: #d9b98c;
   /* Permitir desplazamiento vertical: el contenido nunca debe quedar cortado
      en pantallas bajas (WCAG 1.4.10 Reflujo) */
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+/* Fondo de escritorio escolar en una capa fija propia, fuera del flujo del
+   documento: asi no se reescala cuando cambia la altura de la pagina */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/flat-lay-back-school-still-life-assortment.jpg") center / cover no-repeat;
 }
 
 h1,

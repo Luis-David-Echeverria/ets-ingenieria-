@@ -1,4 +1,4 @@
-# ETS - Clasificador de animales
+# ETS Especial
 
 Sistema de clasificacion de especies de animales para ninos de primaria.
 Identifica el animal de una foto y dice su nombre en voz alta, e incluye un
